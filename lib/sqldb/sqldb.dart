@@ -19,24 +19,36 @@ class Sqldb {
     Database mydb = await openDatabase(
       path,
       onCreate: _onCreate,
-      version: 1,
+      version: 5,
       onUpgrade: _onUpgrade,
     );
     return mydb;
   }
 
-  _onUpgrade(Database db, int oldversion, newversion) {
+  _onUpgrade(Database db, int oldversion, newversion) async {
     print("onUpgrade =================================");
   }
 
   _onCreate(Database db, int version) async {
-    await db.execute('''
+    Batch batch = db.batch();
+    batch.execute('''
   CREATE TABLE "notes" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, 
-    "note" TEXT NOT NULL
+    "note" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "color" TEXT NOT NULL
   )
 ''');
-    print("Create DATABASE AND TABLE =========================");
+    batch.execute('''
+  CREATE TABLE "countre" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, 
+    "name" TEXT NOT NULL,
+    "continent" TEXT NOT NULL,
+    "colorFlag" TEXT NOT NULL
+  )
+''');
+    await batch.commit();
+    print("OnCreate =========================");
   }
 
   readData(String sql) async {
@@ -61,5 +73,11 @@ class Sqldb {
     Database? mydb = await db;
     int response = await mydb!.rawDelete(sql);
     return response;
+  }
+
+  mydeleteDatabase() async {
+    String databasepath = await getDatabasesPath();
+    String path = join(databasepath, 'zeyad.db');
+    await deleteDatabase(path);
   }
 }
